@@ -2,6 +2,16 @@ import bcrypt from 'bcryptjs';
 import { db } from './index';
 import { logger } from '../lib/logger';
 
+// Event dates are relative to "now" so seeded events never expire.
+// at(days, h, m, s) -> ISO timestamp `days` from today at h:m:s UTC.
+function at(days: number, h: number, m = 0, s = 0): string {
+  const d = new Date();
+  d.setUTCHours(0, 0, 0, 0);
+  d.setUTCDate(d.getUTCDate() + days);
+  d.setUTCHours(h, m, s, 0);
+  return d.toISOString();
+}
+
 export async function seedDatabase() {
   await db.resetDatabase();
   const passwordHash = await bcrypt.hash('password123', 10);
@@ -96,9 +106,9 @@ export async function seedDatabase() {
     description: 'Join industry leaders and innovators at Tech Summit 2026. Explore the future of AI, Web3, and more with hands-on workshops and networking opportunities.',
     venue: 'Chennai Trade Centre, Chennai',
     city: 'Chennai',
-    starts_at: '2026-11-15T10:00:00Z',
-    ends_at: '2026-11-15T17:00:00Z',
-    sales_cutoff: '2026-11-14T23:59:59Z',
+    starts_at: at(14, 10),
+    ends_at: at(14, 17),
+    sales_cutoff: at(13, 23, 59, 59),
     status: 'published',
     image_url: '/images/tech_summit.jpg',
   });
@@ -111,9 +121,9 @@ export async function seedDatabase() {
     description: 'Experience the biggest musical extravaganza of the year featuring top indie artists, vibrant lasers, food courts, and non-stop rhythm.',
     venue: 'JLN Stadium, Chennai',
     city: 'Chennai',
-    starts_at: '2026-11-22T17:00:00Z',
-    ends_at: '2026-11-22T23:00:00Z',
-    sales_cutoff: '2026-11-22T12:00:00Z',
+    starts_at: at(21, 17),
+    ends_at: at(21, 23),
+    sales_cutoff: at(21, 12),
     status: 'published',
     image_url: '/images/music_fest.jpg',
   });
@@ -126,9 +136,9 @@ export async function seedDatabase() {
     description: 'Savor gourmet street delicacies, artisanal bakes, and live barbecue from over 60 premier culinary creators and food trucks.',
     venue: 'Island Grounds, Chennai',
     city: 'Chennai',
-    starts_at: '2026-12-05T12:00:00Z',
-    ends_at: '2026-12-05T22:00:00Z',
-    sales_cutoff: '2026-12-05T10:00:00Z',
+    starts_at: at(33, 12),
+    ends_at: at(33, 22),
+    sales_cutoff: at(33, 10),
     status: 'published',
     image_url: '/images/food_carnival.jpg',
   });

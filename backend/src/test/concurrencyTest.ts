@@ -4,6 +4,8 @@ import { reservationService } from '../services/reservationService';
 import { orderService } from '../services/orderService';
 import { paymentService } from '../services/paymentService';
 
+let failures = 0;
+
 async function runAcceptanceTests() {
   console.log('====================================================');
   console.log('  EventForge Core Concurrency & Acceptance Test Suite');
@@ -79,12 +81,14 @@ async function runAcceptanceTests() {
       attendee_id: attendee.id,
       items: [{ ticket_tier_id: singleTicketTier.id, quantity: 5 }],
     });
+    failures++;
     console.error('  FAIL: Should have thrown SOLD_OUT');
   } catch (err: any) {
     if (err.code === 'SOLD_OUT') {
       console.log('  PASS: Rejected with SOLD_OUT conflict.\n');
     } else {
-      console.error(`  FAIL: Unexpected error ${err.code}`);
+      failures++;
+    console.error(`  FAIL: Unexpected error ${err.code}`);
     }
   }
 
@@ -110,6 +114,7 @@ async function runAcceptanceTests() {
   if (orderFirst.id === orderSecond.id) {
     console.log(`  PASS: Repeated call returned identical order ${orderFirst.id} without duplication.\n`);
   } else {
+    failures++;
     console.error('  FAIL: Duplicate order created!');
   }
 
@@ -128,6 +133,7 @@ async function runAcceptanceTests() {
   if (paymentRejection.order.status === 'FAILED' && tierAfterRejection?.available_quantity === 1) {
     console.log(`  PASS: Order marked FAILED, reservation cancelled, ticket restored to available_quantity = 1.\n`);
   } else {
+    failures++;
     console.error('  FAIL: Rejection did not restore inventory correctly.');
   }
 
@@ -158,6 +164,7 @@ async function runAcceptanceTests() {
   if (paymentApproval.order.status === 'PAID' && tierAfterApproval?.available_quantity === 0) {
     console.log(`  PASS: Order PAID, reservation CONFIRMED, inventory remaining = 0.\n`);
   } else {
+    failures++;
     console.error('  FAIL: Payment approval failed.');
   }
 
@@ -171,10 +178,16 @@ async function runAcceptanceTests() {
   if (!releaseAttempt1 && !releaseAttempt2) {
     console.log('  PASS: Confirmed reservations are safely protected from accidental expiry/inventory leakage.\n');
   } else {
+    failures++;
     console.error('  FAIL: Released confirmed reservation!');
   }
 
   console.log('====================================================');
+  if (failures > 0) {
+    console.error(`  ${failures} TEST(S) FAILED (${6 - failures}/6 passed)`);
+    console.log('====================================================\n');
+    process.exit(1);
+  }
   console.log('  ALL ACCEPTANCE & CONCURRENCY TESTS PASSED (6/6)');
   console.log('====================================================\n');
 }
